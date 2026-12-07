@@ -1790,7 +1790,7 @@ document.getElementById('semToggle').addEventListener('click', (e) => {
   renderSelected();
 });
 document.getElementById('exportIcsBtn').addEventListener('click', openExportModal);
-document.getElementById('addEventBtn').addEventListener('click', openAddEventModal);
+document.getElementById('addEventBtn').addEventListener('click', () => openAddEventModal());
 document.getElementById('supportBtn').addEventListener('click', openSupportModal);
 document.getElementById('clearBtn').addEventListener('click', () => {
   if(confirm('Clear your entire saved schedule?')){

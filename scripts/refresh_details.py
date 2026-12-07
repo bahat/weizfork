@@ -114,6 +114,12 @@ def main():
                     c[field] = val
             if detail.get("evaluation_type"):
                 c["evaluation_type"] = detail["evaluation_type"]
+            # Exam dates get posted/changed over time, so a refresh must also
+            # be able to clear them, not only set them.
+            if detail.get("exams"):
+                c["exams"] = detail["exams"]
+            else:
+                c.pop("exams", None)
 
             raw_key = f"{pid}-{pprev}"
             for raw_path in raw_key_locations.get(raw_key, ()):

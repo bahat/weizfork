@@ -242,6 +242,7 @@
   .selected-item .remove{background:none; border:none; color:var(--brick); cursor:pointer; font-size:15px; line-height:1; padding:0 2px;}
   .selected-item{cursor:pointer;}
   .selected-item:hover{background:#FBFCF9;}
+  .selected-item .exam-meta{color:var(--brick);}
   .selected-item .meta{color:var(--ink-soft); font-family:'IBM Plex Mono',monospace; font-size:10.5px; margin-top:3px;}
 
   .conflict-note{
@@ -731,6 +732,12 @@ function courseAppliesToYear(course, year){
 function unparsedSessionText(s){
   return s.note || 'Time not listed clearly — check the official course page';
 }
+const WEEKDAY_SHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function examWhen(e){
+  const d = parseDMY(e.date);
+  const day = isNaN(d) ? '' : WEEKDAY_SHORT[d.getDay()] + ' ';
+  return `${day}${e.date}${e.start && e.end ? `, ${e.start}–${e.end}` : ''}`;
+}
 function hasUnparsedSession(c){
   return (c.sessions||[]).some(s => s.day_index === null);
 }
@@ -845,6 +852,7 @@ function buildSelectedItemEl(c){
       <button class="remove" title="Remove">×</button>
     </div>
     <div class="meta">${c.semester} · ${(c.lecturers||[])[0] || ''}${c.isCustom && !c.sessions.length ? ' · no fixed time' : ''}</div>
+    ${(c.exams && c.exams.length) ? `<div class="meta exam-meta">${c.exams.map(e => `Exam ${escapeHtml(e.moed)}: ${escapeHtml(examWhen(e))}`).join('<br>')}</div>` : ''}
   `;
   div.querySelector('.remove').addEventListener('click', (e) => {
     e.stopPropagation();
@@ -1043,6 +1051,12 @@ function openCourseModal(c){
   const isOwnerUser = currentUserEmail === OWNER_EMAIL;
   const isAdded = selected.has(courseKey(c));
 
+  const examsHtml = (c.exams && c.exams.length) ? `
+    <dt>Exams</dt>
+    <dd><ul class="sessions-list">${c.exams.map(e => `
+      <li><span class="stype">Moed ${escapeHtml(e.moed)}</span>${escapeHtml(examWhen(e))}${e.location ? ' · ' + escapeHtml(e.location) : ''}${e.remarks ? ' — ' + escapeHtml(e.remarks) : ''}</li>
+    `).join('')}</ul></dd>` : '';
+
   const prereqDisplay = formatPrerequisites(c.prerequisites);
   const extraDetailsHtml = [
     prereqDisplay ? `<dt>Prerequisites</dt><dd>${escapeHtml(prereqDisplay)}</dd>` : '',
@@ -1112,6 +1126,7 @@ function openCourseModal(c){
       ${pointsHtml}
       <dt>Schedule</dt>
       ${sessionsHtml}
+      ${examsHtml}
       ${extraDetailsHtml}
     </dl>
     ${c.isCustom ? '' : (c.detail_url
@@ -1608,6 +1623,28 @@ function exportIcs(items){
       ics += `RRULE:FREQ=WEEKLY;UNTIL=${icsDate(untilDate, '23:59')}Z\r\n`;
       if(s.location) ics += `LOCATION:${escapeIcs(s.location)}\r\n`;
       ics += `DESCRIPTION:${escapeIcs((c.lecturers||[]).join(', '))}\r\n`;
+      ics += 'END:VEVENT\r\n';
+    });
+
+    // Exam sittings (moed A / moed B) — one single (non-recurring) event each.
+    (c.exams || []).forEach(e => {
+      const day = parseDMY(e.date);
+      if(isNaN(day)) return;
+      ics += 'BEGIN:VEVENT\r\n';
+      ics += `UID:${c.course_id}-${c.group_id}-exam-${e.moed}@wsos-scheduler\r\n`;
+      ics += `SUMMARY:${escapeIcs(`Exam (Moed ${e.moed}): ${c.title}`)}\r\n`;
+      if(e.start && e.end){
+        ics += `DTSTART:${icsDate(day, e.start)}\r\n`;
+        ics += `DTEND:${icsDate(day, e.end)}\r\n`;
+      } else {
+        // no time published yet -> all-day event (DTEND is exclusive)
+        const next = new Date(day); next.setDate(next.getDate() + 1);
+        const ymd = d => `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}`;
+        ics += `DTSTART;VALUE=DATE:${ymd(day)}\r\n`;
+        ics += `DTEND;VALUE=DATE:${ymd(next)}\r\n`;
+      }
+      if(e.location) ics += `LOCATION:${escapeIcs(e.location)}\r\n`;
+      if(e.remarks) ics += `DESCRIPTION:${escapeIcs(e.remarks)}\r\n`;
       ics += 'END:VEVENT\r\n';
     });
   });

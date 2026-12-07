@@ -2124,5 +2124,207 @@
         ]
       }
     ]
+  },
+  {
+    "timestamp": "2026-12-07T12:07:01Z",
+    "added": [
+      {
+        "key": "16095-16033",
+        "course_code": "20278022",
+        "title": "Science Communication Presentation Skills"
+      },
+      {
+        "key": "16103-0",
+        "course_code": "20273123",
+        "title": "Journal Club in Immunology"
+      }
+    ],
+    "removed": [],
+    "changed": [
+      {
+        "key": "15746-15652",
+        "course_code": "20271011",
+        "title": "Statistical physics 1",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "15747-15593",
+        "course_code": "20271021",
+        "title": "Quantum mechanics 1",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "15748-15625",
+        "course_code": "20271031",
+        "title": "Quantum mechanics 2",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "15769-15220",
+        "course_code": "20272082",
+        "title": "Advanced topics in mid-latitude dynamics",
+        "fields": [
+          "lecturers"
+        ]
+      },
+      {
+        "key": "15780-15583",
+        "course_code": "20272141",
+        "title": "General chemistry",
+        "fields": [
+          "lecturers"
+        ]
+      },
+      {
+        "key": "15790-15531",
+        "course_code": "20273012",
+        "title": "Cancer evolution: from mechanisms to treatment",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "15811-15416",
+        "course_code": "20275023",
+        "title": "Introduction to the methodology of science education research",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "15876-15529",
+        "course_code": "20273141",
+        "title": "Neuroanatomy",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "15923-15685",
+        "course_code": "20271051",
+        "title": "Practical Lens and Imaging System Design",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "15925-15673",
+        "course_code": "20271061",
+        "title": "General relativity",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "15926-15111",
+        "course_code": "20273352",
+        "title": "Models and data analysis in neuroscience",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "15927-15472",
+        "course_code": "20273251",
+        "title": "Sustainability by the numbers",
+        "fields": [
+          "end_date"
+        ]
+      },
+      {
+        "key": "15933-15303",
+        "course_code": "20276081",
+        "title": "Mathematics Module:Geometry",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "15963-15645",
+        "course_code": "20271071",
+        "title": "Experimental projects-Theoretical part",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "15965-15627",
+        "course_code": "20271081",
+        "title": "Hands on astronomy",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "15973-15175",
+        "course_code": "20271111",
+        "title": "Experimental Particle Cosmology",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "15989-15707",
+        "course_code": "20271161",
+        "title": "Quantum Collective Light-Matter Interactions",
+        "fields": [
+          "lecturers"
+        ]
+      },
+      {
+        "key": "15997-15650",
+        "course_code": "20271191",
+        "title": "Introduction to Molecular Spectroscopy and Dynamics",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "16042-15176",
+        "course_code": "20271201",
+        "title": "Student seminar in high energy physics, part 3",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "16046-14851",
+        "course_code": "20271211",
+        "title": "Condensed Matter 2: Advanced Principles",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "16058-15605",
+        "course_code": "20274241",
+        "title": "Generalized Geometry, an introduction",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "16076-15178",
+        "course_code": "20271231",
+        "title": "Quantum field theory 2 2D field theories",
+        "fields": [
+          "sessions"
+        ]
+      },
+      {
+        "key": "16090-15213",
+        "course_code": "20272192",
+        "title": "Introduction to Macromolecular Crystallography",
+        "fields": [
+          "sessions"
+        ]
+      }
+    ]
   }
 ]

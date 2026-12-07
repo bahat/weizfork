@@ -242,7 +242,28 @@
   .selected-item .remove{background:none; border:none; color:var(--brick); cursor:pointer; font-size:15px; line-height:1; padding:0 2px;}
   .selected-item{cursor:pointer;}
   .selected-item:hover{background:#FBFCF9;}
-  .selected-item .exam-meta{color:var(--brick);}
+  /* --- Exam timeline (end of each semester in My schedule) --- */
+  .exam-timeline{margin-top:10px; padding-top:8px; border-top:1px dashed var(--border);}
+  .exam-timeline-title{font-family:'IBM Plex Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink);}
+  .exam-moed-title{font-family:'IBM Plex Mono',monospace; font-size:10px; text-transform:uppercase; letter-spacing:0.06em; color:var(--ink-soft); margin:10px 0 4px;}
+  .exam-row{display:flex; gap:10px; align-items:flex-start; cursor:pointer;}
+  .exam-date{
+    width:44px; flex-shrink:0; text-align:center; border:1px solid var(--border); border-radius:var(--radius);
+    background:var(--card-bg); font-family:'IBM Plex Mono',monospace; padding:3px 0; line-height:1.15;
+  }
+  .exam-date .d{display:block; font-size:15px; font-weight:600;}
+  .exam-date .m{display:block; font-size:9.5px; text-transform:uppercase; color:var(--ink-soft);}
+  .exam-date .w{display:block; font-size:9px; color:var(--ink-soft);}
+  .exam-row:hover .exam-date{border-color:var(--teal);}
+  .exam-info{min-width:0;}
+  .exam-info .t{font-size:12.5px; font-weight:500; line-height:1.25;}
+  .exam-info .s{font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--ink-soft); margin-top:2px;}
+  .exam-gap{
+    margin:0 0 0 21px; padding:3px 0 3px 17px; border-left:2px solid var(--border);
+    font-family:'IBM Plex Mono',monospace; font-size:10.5px; color:var(--ink-soft);
+  }
+  .exam-gap.tight{border-left-color:var(--ochre); color:var(--ochre);}
+  .exam-gap.bad{border-left-color:var(--brick); color:var(--brick);}
   .selected-item .meta{color:var(--ink-soft); font-family:'IBM Plex Mono',monospace; font-size:10.5px; margin-top:3px;}
 
   .conflict-note{
@@ -841,6 +862,70 @@ function toggleCourse(c){
   renderAll();
 }
 
+/* ---------- exam timeline ---------- */
+// Which semester's block an exam belongs to: the course's own semester, or —
+// for a Full Year course — by date (Oct–Mar exams are the first-semester block).
+function examSemester(c, d){
+  if(c.semester !== 'Full Year') return c.semester;
+  return [9, 10, 11, 0, 1, 2].includes(d.getMonth()) ? '1st' : '2nd';
+}
+function examMinutes(t){ const [h, m] = t.split(':').map(Number); return h * 60 + m; }
+function examGapInfo(prev, next){
+  const days = Math.round((next.d - prev.d) / 86400000);
+  if(days === 0){
+    const overlap = prev.e.start && next.e.start &&
+      examMinutes(prev.e.start) < examMinutes(next.e.end) && examMinutes(next.e.start) < examMinutes(prev.e.end);
+    return { cls: 'bad', text: overlap ? '⚠ same day — times overlap' : '⚠ same day' };
+  }
+  const free = days - 1;
+  if(free === 0) return { cls: 'tight', text: 'next day — no free days' };
+  return { cls: free === 1 ? 'tight' : '', text: `${free} free day${free > 1 ? 's' : ''} to study` };
+}
+const MONTH_SHORT = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function buildExamTimelineEl(items, semKey){
+  const byMoed = { A: [], B: [] };
+  items.forEach(c => (c.exams || []).forEach(e => {
+    const d = parseDMY(e.date);
+    if(isNaN(d) || examSemester(c, d) !== semKey || !byMoed[e.moed]) return;
+    byMoed[e.moed].push({ c, e, d });
+  }));
+  if(!byMoed.A.length && !byMoed.B.length) return null;
+
+  const wrap = document.createElement('div');
+  wrap.className = 'exam-timeline';
+  wrap.innerHTML = '<div class="exam-timeline-title">Exams</div>';
+  ['A', 'B'].forEach(moed => {
+    const list = byMoed[moed].sort((a, b) => (a.d - b.d) || (a.e.start || '').localeCompare(b.e.start || ''));
+    if(!list.length) return;
+    const section = document.createElement('div');
+    section.innerHTML = `<div class="exam-moed-title">Moed ${moed}</div>`;
+    list.forEach((x, i) => {
+      if(i > 0){
+        const gap = examGapInfo(list[i - 1], x);
+        const g = document.createElement('div');
+        g.className = 'exam-gap' + (gap.cls ? ' ' + gap.cls : '');
+        g.textContent = gap.text;
+        section.appendChild(g);
+      }
+      const row = document.createElement('div');
+      row.className = 'exam-row';
+      const detail = [x.e.start && x.e.end ? `${x.e.start}–${x.e.end}` : 'time TBA', x.e.location].filter(Boolean).join(' · ');
+      row.innerHTML = `
+        <div class="exam-date"><span class="d">${x.d.getDate()}</span><span class="m">${MONTH_SHORT[x.d.getMonth()]}</span><span class="w">${WEEKDAY_SHORT[x.d.getDay()]}</span></div>
+        <div class="exam-info">
+          <div class="t">${escapeHtml(x.c.title)}</div>
+          <div class="s">${escapeHtml(detail)}</div>
+          ${x.e.remarks ? `<div class="s">${escapeHtml(x.e.remarks)}</div>` : ''}
+        </div>`;
+      row.title = x.e.date;
+      row.addEventListener('click', () => openCourseModal(x.c));
+      section.appendChild(row);
+    });
+    wrap.appendChild(section);
+  });
+  return wrap;
+}
+
 function buildSelectedItemEl(c){
   const div = document.createElement('div');
   div.className = 'selected-item';
@@ -852,7 +937,6 @@ function buildSelectedItemEl(c){
       <button class="remove" title="Remove">×</button>
     </div>
     <div class="meta">${c.semester} · ${(c.lecturers||[])[0] || ''}${c.isCustom && !c.sessions.length ? ' · no fixed time' : ''}</div>
-    ${(c.exams && c.exams.length) ? `<div class="meta exam-meta">${c.exams.map(e => `Exam ${escapeHtml(e.moed)}: ${escapeHtml(examWhen(e))}`).join('<br>')}</div>` : ''}
   `;
   div.querySelector('.remove').addEventListener('click', (e) => {
     e.stopPropagation();
@@ -878,7 +962,7 @@ function renderSelected(){
     const sorted = [...items].sort((a,b)=>a.title.localeCompare(b.title));
     const sem1Items = sorted.filter(c => c.semester === '1st' || c.semester === 'Full Year');
     const sem2Items = sorted.filter(c => c.semester === '2nd' || c.semester === 'Full Year');
-    [['Semester 1', sem1Items], ['Semester 2', sem2Items]].forEach(([label, list]) => {
+    [['Semester 1', sem1Items, '1st'], ['Semester 2', sem2Items, '2nd']].forEach(([label, list, semKey]) => {
       const group = document.createElement('div');
       group.className = 'schedule-group';
       const heading = document.createElement('div');
@@ -893,6 +977,8 @@ function renderSelected(){
         empty.textContent = 'No courses yet.';
         group.appendChild(empty);
       }
+      const timeline = buildExamTimelineEl(list, semKey);
+      if(timeline) group.appendChild(timeline);
       box.appendChild(group);
     });
   }

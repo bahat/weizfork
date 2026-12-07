@@ -87,7 +87,11 @@ A flat JSON array of course objects. Each course:
   "prerequisites": "No",           // or real text; "No"/"N/A"/"None"/"-" normalized to "None" in the UI only
   "syllabus": "• Linear Groups,\n• Ergodic Theory,\n...",   // bulleted, from an HTML <ul><li> on the site
   "learning_outcomes": "Upon successful completion...",      // from an HTML <p> on the site
-  "evaluation_type": "Final assignment"                      // P30_EVALUATION_TYPE; set only by refresh_details.py (absent on ~3% of courses)
+  "evaluation_type": "Final assignment",                     // P30_EVALUATION_TYPE; set only by refresh_details.py (absent on ~3% of courses)
+  "exams": [                                                 // moed A / moed B; only sittings with a real date; set only by refresh_details.py
+    {"moed": "A", "date": "28/01/2027", "start": "09:00", "end": "13:00", "location": "WISsE, Rm 1", "remarks": null},
+    {"moed": "B", "date": "18/02/2027", "start": "09:00", "end": "13:00", "location": "WISsE, Rm 1", "remarks": null}
+  ]                                                          // key absent when no exam dates are posted (the site says "N/A")
 }
 ```
 

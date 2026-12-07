@@ -221,7 +221,7 @@ def main():
             # syllabus/learning_outcomes/evaluation_type always carry forward
             # as-is (only refresh_details.py sets them, never raw/*.json
             # below) — see the attach loop for why.
-            for field in ("syllabus", "learning_outcomes", "evaluation_type"):
+            for field in ("syllabus", "learning_outcomes", "evaluation_type", "exams"):
                 if field in old:
                     entry[field] = old[field]
         combined_by_key[key] = entry

@@ -205,6 +205,39 @@ def parse_courses(html_path, field_label=None, year=None):
     return courses
 
 
+_EXAM_TIME_RE = re.compile(r"^(\d{2}):?(\d{2})\s*-\s*(\d{2}):?(\d{2})$")
+_EXAM_DATE_RE = re.compile(r"^\d{1,2}/\d{1,2}/\d{4}$")
+
+
+def parse_exams(soup):
+    """Moed A / Moed B exam sittings from a course DETAIL page. The site shows
+    "N/A" (or "-" for a time) for anything not set yet; a sitting only counts
+    if it has a real dd/mm/yyyy date. Times come as "0900-1300"."""
+    def text(element_id):
+        el = soup.find(id=element_id)
+        value = el.get_text(" ", strip=True) if el else ""
+        return None if value in ("", "N/A", "-") else value
+
+    exams = []
+    for moed, suffix in (("A", ""), ("B", "_B")):
+        date = text(f"P30_COURSE_EXAM_DATE{suffix}")
+        if not date or not _EXAM_DATE_RE.match(date):
+            continue
+        start = end = None
+        m = _EXAM_TIME_RE.match(text(f"P30_EXAM_TIME{suffix}") or "")
+        if m:
+            start, end = f"{m.group(1)}:{m.group(2)}", f"{m.group(3)}:{m.group(4)}"
+        exams.append({
+            "moed": moed,
+            "date": date,
+            "start": start,
+            "end": end,
+            "location": text(f"P30_EXAM_LOCATION{suffix}"),
+            "remarks": text(f"P30_EXAM_REMARKS{suffix}"),
+        })
+    return exams
+
+
 def parse_course_detail(html_text):
     """
     Parse a single course DETAIL page (the popup opened via det(url, pid, pprev)),
@@ -247,6 +280,7 @@ def parse_course_detail(html_text):
         "language": grab(r'id="P30_LANGUAGE"[^>]*>([^<]*)<'),
         "grade_type": grab(r'id="P30_GRADE_TYPE"[^>]*>([^<]*)<'),
         "evaluation_type": grab_text("P30_EVALUATION_TYPE"),
+        "exams": parse_exams(soup),
         "syllabus": grab_html("P30_COURSE_SYLLABUS_NEW"),
         "learning_outcomes": grab_html("P30_LEARNING_OUTCOME"),
         "prerequisites": grab(r'id="P30_PREREQ"[^>]*>([^<]*)<'),
